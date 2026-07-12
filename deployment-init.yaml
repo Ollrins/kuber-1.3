@@ -17,14 +17,15 @@ spec:
       initContainers:
       - name: wait-for-service
         image: busybox:latest
-        command: 
+        command:
         - sh
         - -c
         - |
-          echo "Waiting for nginx-service.default.svc.cluster.local..."
+          echo "Waiting for nginx-service IP..."
           while true; do
-            if nslookup nginx-service.default.svc.cluster.local; then
-              echo "Service found! Starting main container..."
+            IP=$(nslookup nginx-service.default.svc.cluster.local 2>/dev/null | grep "Address:" | tail -1 | awk '{print $2}')
+            if [ -n "$IP" ] && [ "$IP" != "10.152.183.164" ]; then
+              echo "Service found at $IP! Starting main container..."
               exit 0
             fi
             echo "Waiting for service..."
